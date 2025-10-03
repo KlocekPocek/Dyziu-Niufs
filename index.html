@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dyzio Niufs — weekend z Dyziem</title>
+  <meta name="description" content="Dyzio Niufs — śmieszne newsy. Interfejs w stylu portalu z dużą zajawką, boczną szpaltą i kartami."/>
+  <style>
+    :root{
+      --bg:#ffffff;
+      --ink:#0b0f19;
+      --muted:#5b6472;
+      --line:#e6e8ec;
+      --accent:#ffd400;      /* żółty pasek */
+      --badge-live:#e02424;
+      --badge-brief:#0ea5e9;
+      --card:#fff;
+      --radius:14px;
+      --shadow: 0 10px 30px rgba(16,24,40,.12);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;background:var(--bg);color:var(--ink);font: 16px/1.45 system-ui, -apple-system, Segoe UI, Roboto, Inter, Ubuntu, Cantarell, Noto Sans, Helvetica, Arial}
+    a{color:inherit;text-decoration:none}
+    img{display:block;max-width:100%}
+
+    .container{max-width:1260px;margin:0 auto;padding:18px}
+
+    /* ====== HEADER ====== */
+    header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:8px 0 14px;border-bottom:2px solid var(--line)}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{display:grid;place-items:center;width:48px;height:48px;border-radius:10px;background:linear-gradient(135deg,#111827,#334155);color:#fff;font-weight:800}
+    h1{font-size:26px;letter-spacing:.4px;margin:0}
+    nav{display:flex;gap:10px;flex-wrap:wrap}
+    .btn{padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:#f8fafc;cursor:pointer}
+    .btn:hover{background:#eef2f7}
+
+    /* ====== SECTION LABEL ====== */
+    .section{display:flex;align-items:center;gap:10px;margin:14px 0}
+    .bar{width:10px;height:22px;background:var(--accent);border-radius:4px}
+    .section h2{margin:0;font-size:18px;text-transform:uppercase;letter-spacing:.8px}
+
+    /* ====== FRONT GRID ====== */
+    .front{
+      display:grid;gap:18px;
+      grid-template-columns: 2fr 1.3fr 1fr; /* lewa duża, środek średni, prawa szpalta */
+      grid-auto-rows: minmax(100px, auto);
+    }
+    /* Kafelki */
+    .tile{position:relative;border-radius:16px;overflow:hidden;background:var(--card);box-shadow: var(--shadow)}
+    .tile img.cover{width:100%;height:100%;object-fit:cover}
+    .tile .overlay{position:absolute;inset:0;background:linear-gradient(180deg, rgba(0,0,0,0) 35%, rgba(0,0,0,.75) 100%)}
+    .tile .title{position:absolute;left:16px;right:16px;bottom:14px;color:#fff;font-weight:800;font-size:28px;line-height:1.15;text-shadow: 0 2px 8px rgba(0,0,0,.5)}
+    .tile .meta{position:absolute;left:16px;top:14px;display:flex;gap:6px;align-items:center}
+
+    .badge{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:700;color:#111}
+    .badge.live{background:var(--badge-live);color:#fff}
+    .badge.brief{background:var(--badge-brief);color:#fff}
+    .badge.premium{background:#111827;color:#ffd400}
+
+    /* layout pozycji */
+    .lead{grid-column:1 / span 2; grid-row:1 / span 2; min-height:420px}
+    .side{grid-column:3; grid-row:1 / span 1; min-height:200px}
+    .three{grid-column:1 / span 3; display:grid;grid-template-columns: repeat(3,1fr);gap:18px}
+
+    .card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column}
+    .card .thumb{aspect-ratio:16/9;object-fit:cover}
+    .card .pad{padding:12px}
+    .card h3{margin:0 0 6px;font-size:20px}
+    .card p{margin:0;color:var(--muted)}
+
+    /* prawa szpalta — lista mini */
+    .rail{grid-column:3; grid-row:2 / span 3; display:flex;flex-direction:column;gap:10px}
+    .mini{display:grid;grid-template-columns: 96px 1fr;gap:10px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:12px;background:#fff;box-shadow: 0 4px 14px rgba(0,0,0,.06)}
+    .mini img{width:96px;height:64px;object-fit:cover;border-radius:8px}
+    .mini .t{font-weight:700}
+
+    /* ====== ARTICLE VIEW ====== */
+    #articleView{margin-top:8px}
+    .article{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:18px}
+    .article h2{margin:0 0 6px}
+    .article .meta-t{color:var(--muted);margin-bottom:10px}
+    .hero{border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+    .article p{font-size:18px}
+
+    .comments{margin-top:18px}
+    .comment{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+    .comment + .comment{margin-top:8px}
+
+    footer{margin:24px 0;color:var(--muted);font-size:14px}
+
+    /* RESPONSIVE */
+    @media (max-width: 1100px){
+      .front{grid-template-columns: 1fr 1fr;}
+      .lead{grid-column:1 / span 2}
+      .side{grid-column:1 / span 2}
+      .rail{grid-column:1 / span 2; grid-row:auto; display:grid;grid-template-columns:repeat(2,1fr)}
+    }
+    @media (max-width: 700px){
+      .front{grid-template-columns: 1fr}
+      .lead,.side{grid-column:1}
+      .three{grid-template-columns:1fr}
+      .rail{grid-template-columns:1fr}
+      .tile .title{font-size:22px}
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">DN</div>
+        <div>
+          <h1>Dyzio Niufs</h1>
+          <div style="color:var(--muted);font-size:14px">Weekend z Dyziem — najpoważniejsze wiadomości o najmniej poważnych sprawach</div>
+        </div>
+      </div>
+      <nav>
+        <button class="btn" id="homeBtn">Strona główna</button>
+        <button class="btn" id="randomBtn">Losowy artykuł</button>
+        <button class="btn" id="contactBtn">Kontakt</button>
+      </nav>
+    </header>
+
+    <div class="section"><div class="bar"></div><h2>Weekend z Dyziem</h2></div>
+
+    <!-- ====== HOME ====== -->
+    <div id="homeView">
+      <div class="front" id="front"></div>
+    </div>
+
+    <!-- ====== ARTICLE ====== -->
+    <div id="articleView" class="hidden">
+      <article class="article">
+        <a href="#" id="backLink" style="display:inline-block;margin-bottom:8px">← Wróć</a>
+        <h2 id="aTitle">Tytuł</h2>
+        <div class="meta-t" id="aMeta"></div>
+        <div class="hero"><img id="aHero" alt="" style="width:100%;aspect-ratio:16/9;object-fit:cover"></div>
+        <div id="aBody" style="margin-top:10px"></div>
+        <section class="comments">
+          <h3>Komentarze</h3>
+          <div id="comments"></div>
+          <div style="display:flex;gap:8px;margin-top:10px">
+            <input id="cName" placeholder="Twoje imię" style="flex:0 0 180px;padding:10px;border-radius:10px;border:1px solid var(--line)"/>
+            <input id="cText" placeholder="Dodaj komentarz…" style="flex:1;padding:10px;border-radius:10px;border:1px solid var(--line)"/>
+            <button class="btn" id="cBtn">Wyślij</button>
+          </div>
+        </section>
+      </article>
+    </div>
+
+    <footer>© 2025 Dyzio Niufs</footer>
+  </div>
+
+  <script>
+    // ======= Dane demo =======
+    const ARTICLES = [
+      { id:"smalec-gesi-silownia", title:"Smalec z gęsi lepszy niż siłownia?", category:"Nauka", date:"2025-10-04", live:false, brief:true, premium:false,
+        hero:"https://images.unsplash.com/photo-1504674900247-0877df9cc836?q=80&w=1200&auto=format&fit=crop",
+        body:[
+          "Nowe badania z Uniwersytetu Wątróbki dowodzą, że jedzenie smalcu z gęsi trzy razy dziennie daje takie same efekty jak pół roku ćwiczeń na siłowni.",
+          "Minusem jest tylko to, że zamiast bicka rośnie brzuch."
+        ]},
+      { id:"kot-wynajal-psa", title:"Kot wynajął psa jako ochroniarza", category:"Zwierzęta", date:"2025-10-03", live:false, brief:false, premium:false,
+        hero:"https://images.unsplash.com/photo-1518717758536-85ae29035b6d?q=80&w=1200&auto=format&fit=crop",
+        body:[
+          "W Łodzi pewien kot postanowił wynająć psa, żeby nikt nie ruszał jego miski.",
+          "Umowa opiewa na 5 kabanosów dziennie i głaskanie za uchem."
+        ]},
+      { id:"golab-prawo-jazdy", title:"Gołąb zdał prawo jazdy", category:"Ciekawostki", date:"2025-10-02", live:false, brief:true, premium:false,
+        hero:"https://images.unsplash.com/photo-1465101046530-73398c7f28ca?q=80&w=1200&auto=format&fit=crop",
+        body:[
+          "Instruktor jazdy z Radomia twierdzi, że jego kursant – zwykły szary gołąb – lepiej parkuje równolegle niż 80% ludzi.",
+          "Niestety egzamin został unieważniony, bo ptak poleciał nad rondem zamiast po nim jechać."
+        ]},
+      { id:"frytki-warzywo-sezonowe", title:"Frytki uznane za warzywo sezonowe", category:"Kraj", date:"2025-10-01", live:false, brief:false, premium:false,
+        hero:"https://images.unsplash.com/photo-1502741338009-cac2772e18bc?q=80&w=1200&auto=format&fit=crop",
+        body:[
+          "Ministerstwo Śmiesznych Rzeczy dodało frytki do listy warzyw sezonowych.",
+          "'To przecież ziemniak, tylko w bardziej modnej formie' – mówi minister.",
+          "Dietetycy już płaczą."
+        ]},
+      { id:"nowy-kolor-zolty-szary-roz", title:"Naukowcy odkryli nowy kolor: 'Żółtawy Szary Róż'", category:"Nauka", date:"2025-09-30", live:false, brief:false, premium:true,
+        hero:"https://images.unsplash.com/photo-1464983953574-0892a716854b?q=80&w=1200&auto=format&fit=crop",
+        body:[
+          "Nowy kolor wygląda dokładnie jak stara ściana w kuchni babci.",
+          "Teraz każdy producent farb chce mieć go w ofercie.",
+          "Cena puszki: 420 zł."
+        ]},
+      { id:"kanapka-wygrala-wybory", title:"Kanapka z pasztetem wygrała wybory", category:"Polityka", date:"2025-09-29", live:false, brief:false, premium:false,
+        hero:"https://images.unsplash.com/photo-1504674900247-0877df9cc836?q=80&w=1200&auto=format&fit=crop",
+        body:[
+          "W jednym z małych miasteczek burmistrzem została kanapka z pasztetem.",
+          "'Ma lepszy program niż poprzedni kandydaci' – komentują mieszkańcy.",
+          "Kanapka zapowiada inwestycje w ketchup."
+        ]},
+      { id:"cebula-placze-za-niego", title:"Mężczyzna hoduje cebulę, która płacze za niego", category:"Ludzie", date:"2025-09-28", live:false, brief:false, premium:false,
+        hero:"https://images.unsplash.com/photo-1502741338009-cac2772e18bc?q=80&w=1200&auto=format&fit=crop",
+        body:[
+          "Rolnik spod Torunia stworzył cebulę, która sama roni łzy.",
+          "Teraz zamiast płakać przy obieraniu, to ona płacze za właściciela, kiedy ten ogląda telenowele."
+        ]},
+      { id:"planeta-zelkow", title:"Odkryto planetę zrobioną w całości z żelków", category:"Świat", date:"2025-09-27", live:false, brief:false, premium:false,
+        hero:"https://images.unsplash.com/photo-1465101046530-73398c7f28ca?q=80&w=1200&auto=format&fit=crop",
+        body:[
+          "NASA potwierdza – na orbicie daleko od Ziemi istnieje planeta, która składa się w 97% z żelków misiów.",
+          "Problem: astronauta wrócił bez zębów."
+        ]},
+      { id:"ziemniak-influencer", title:"Ziemniak został influencerem", category:"Internet", date:"2025-09-26", live:false, brief:false, premium:false,
+        hero:"https://images.unsplash.com/photo-1504674900247-0877df9cc836?q=80&w=1200&auto=format&fit=crop",
+        body:[
+          "Zwykły ziemniak z Białegostoku ma już 1,2 mln obserwujących na TikToku.",
+          "Jego content? Siedzenie w garnku i udawanie, że się gotuje.",
+          "'Lepsze niż większość vlogów' – twierdzą widzowie."
+        ]},
+      { id:"pies-bieganie-ogon", title:"Pies wynalazł nowy sport – bieganie za swoim ogonem na czas", category:"Sport", date:"2025-09-25", live:false, brief:false, premium:false,
+        hero:"https://images.unsplash.com/photo-1518717758536-85ae29035b6d?q=80&w=1200&auto=format&fit=crop",
+        body:[
+          "Rekord świata: 7 minut i 32 sekundy ciągłego biegu w kółko.",
+          "Organizatorzy chcą wprowadzić dyscyplinę na olimpiadę.",
+          "Problem: sędziowie kręcą się razem z psami i mdleją."
+        ]}
+    ];
+
+    // ======= Helpers =======
+    const qs = (s,el=document)=>el.querySelector(s);
+    const qsa=(s,el=document)=>[...el.querySelectorAll(s)];
+    const fmtDate = d => new Date(d+"T12:00:00").toLocaleDateString('pl-PL',{year:'numeric',month:'long',day:'numeric'});
+    const byId = id => ARTICLES.find(a=>a.id===id);
+
+    // ======= Render front like screenshot =======
+    function badgeRow(a){
+      const arr=[]; if(a.live)  arr.push('<span class="badge live">NA ŻYWO</span>');
+      if(a.brief) arr.push('<span class="badge brief">W SKRÓCIE</span>');
+      if(a.premium) arr.push('<span class="badge premium">premium</span>');
+      return arr.join(' ');
+    }
+
+    function renderFront(){
+      const front = qs('#front');
+      const lead = ARTICLES[0];
+      const side = ARTICLES[1];
+      const three = [ARTICLES[2],ARTICLES[3],ARTICLES[4]];
+      const rail = [ARTICLES[5],ARTICLES[6],ARTICLES[7],ARTICLES[8],ARTICLES[9]].filter(Boolean);
+
+      front.innerHTML = `
+        <a class="tile lead" href="#/artykul/${lead.id}">
+          <img class="cover" src="${lead.hero}" alt="${lead.title}">
+          <div class="overlay"></div>
+          <div class="meta">${badgeRow(lead)}</div>
+          <div class="title">${lead.title}</div>
+        </a>
+        <a class="tile side" href="#/artykul/${side.id}">
+          <img class="cover" src="${side.hero}" alt="${side.title}">
+          <div class="overlay"></div>
+          <div class="meta">${badgeRow(side)}</div>
+          <div class="title" style="font-size:22px">${side.title}</div>
+        </a>
+        <div class="three">
+          ${three.map(a=>`
+            <a class="card" href="#/artykul/${a.id}">
+              <img class="thumb" src="${a.hero}" alt="${a.title}">
+              <div class="pad">
+                ${badgeRow(a)}
+                <h3>${a.title}</h3>
+                <p>${a.category} • ${fmtDate(a.date)}</p>
+              </div>
+            </a>`).join('')}
+        </div>
+        <div class="rail">
+          ${rail.map(a=>`
+            <a class="mini" href="#/artykul/${a.id}">
+              <img src="${a.hero}" alt="${a.title}">
+              <div>
+                <div class="t">${a.title}</div>
+                <div style="color:var(--muted);font-size:13px">${a.category} • ${fmtDate(a.date)}</div>
+              </div>
+            </a>`).join('')}
+        </div>
+      `;
+    }
+
+    // ======= Router & Article =======
+    function show(view){
+      qs('#homeView').classList.toggle('hidden', view!=='home');
+      qs('#articleView').classList.toggle('hidden', view!=='article');
+    }
+
+    function route(){
+      const hash = location.hash.slice(1);
+      if(!hash){ show('home'); return }
+      const [_,seg,id] = hash.split('/');
+      if(seg==='artykul' && id){ renderArticle(id); show('article'); }
+      else { show('home'); }
+    }
+    window.addEventListener('hashchange', route);
+
+    function renderArticle(id){
+      const a = byId(id); if(!a){ show('home'); return }
+      qs('#aTitle').textContent = a.title;
+      qs('#aMeta').textContent = `${a.category} • ${fmtDate(a.date)}`;
+      qs('#aHero').src = a.hero; qs('#aHero').alt = a.title;
+      qs('#aBody').innerHTML = a.body.map(p=>`<p>${p}</p>`).join('');
+      renderComments(a.id);
+      qs('#cBtn').onclick = ()=> addComment(a.id);
+    }
+
+    // ======= comments (localStorage) =======
+    function commentsKey(id){ return `dyzio_comments_${id}` }
+    function renderComments(id){
+      const box = qs('#comments');
+      const items = JSON.parse(localStorage.getItem(commentsKey(id))||'[]');
+      if(!items.length){ box.innerHTML = '<div class="comment"><small>Brak komentarzy. Bądź pierwszy!</small></div>'; return }
+      box.innerHTML = items.map(c=>`<div class="comment"><strong>${c.name}</strong><br><small>${new Date(c.ts).toLocaleString('pl-PL')}</small><div>${c.text}</div></div>`).join('');
+    }
+    function addComment(id){
+      const name = qs('#cName').value.trim() || 'Anonim';
+      const text = qs('#cText').value.trim();
+      if(!text) return;
+      const key = commentsKey(id);
+      const items = JSON.parse(localStorage.getItem(key)||'[]');
+      items.push({name, text, ts:Date.now()});
+      localStorage.setItem(key, JSON.stringify(items));
+      qs('#cText').value = '';
+      renderComments(id);
+    }
+
+    // ======= actions =======
+    qs('#homeBtn').onclick = ()=>{ location.hash = '' };
+    qs('#randomBtn').onclick = ()=>{
+      const a = ARTICLES[Math.floor(Math.random()*ARTICLES.length)];
+      location.hash = `#/artykul/${a.id}`;
+    };
+    qs('#contactBtn').onclick = ()=> alert('Kontakt: dyzio@niufs.example');
+    qs('#backLink').onclick = (e)=>{ e.preventDefault(); location.hash = '' };
+
+    // init
+    renderFront();
+    route();
+  </script>
+</body>
+</html>
